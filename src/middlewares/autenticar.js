@@ -1,20 +1,23 @@
 import jwt from "jsonwebtoken";
+import * as usuarioLogic from "../logics/usuarioLogic.js";
 
-// Roda ANTES do controller. Se o token for válido, deixa passar (next);
-// se não, a requisição para aqui com 401.
+
 export function autenticar(request, response, next) {
-  console.log("chegou no middleware autenticar");
-  const header = request.headers.authorization ?? "";
-  const [tipo, token] = header.split(" ");
+  const [tipo, token] = (request.headers.authorization ?? "").split(" ");
   if (tipo !== "Bearer" || !token) {
-    return response.status(401).json({ mensagem: "Faça login para continuar" });
+    return response.status(401).json({ erro: "Faça login para continuar." });
   }
 
   try {
-    const dados = jwt.verify(token, process.env.JWT_SECRET);
-    request.usuario = dados; // { id, nome, iat, exp }
-    return next();
+    request.usuario = jwt.verify(token, process.env.JWT_SECRET); // { id, nome, iat, exp }
   } catch {
-    return response.status(401).json({ mensagem: "Token inválido ou expirado" });
+    return response.status(401).json({ erro: "Sessão expirada. Faça login de novo." });
   }
+
+
+  if (!usuarioLogic.usuarioExiste(request.usuario.id)) {
+    return response.status(401).json({ erro: "Sessão expirada. Faça login de novo." });
+  }
+
+  return next();
 }

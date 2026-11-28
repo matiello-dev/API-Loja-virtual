@@ -1,6 +1,5 @@
-import * as formasDePagamentoRepository from "../repositories/formasdepagamentorepository.js";
+import * as formasPagamentoRepository from "../repositories/formasPagamentoRepository.js";
 
-export function listarFormasDePagamento() {
-  console.log("logic")
-  return formasDePagamentoRepository.listarFormasDePagamento();
+export function listarFormasPagamento() {
+  return formasPagamentoRepository.listar();
 }

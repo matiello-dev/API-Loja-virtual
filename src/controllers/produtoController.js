@@ -1,98 +1,47 @@
 import * as produtosLogic from "../logics/produtosLogic.js";
+import { responderErro } from "./responderErro.js";
 
-
-export async function obterProduto(request, response) {
+export function listarProdutos(request, response) {
   try {
-  
-    const id = Number(request.params.id);
-  if(isNaN(id) ){
-    return response.status(400).json({ mensagem: "ID precisa ser um número válido" });
-  }
-      
-    const produto = await produtosLogic.obterProduto(id);
-
-    if(!produto){
-      return response.status(404).json({
-        mensagem: "Produto não encontrado",
-      });
-    }
-    return response.status(200).json(produto);
+    return response.status(200).json(produtosLogic.listarProdutos(request.query));
   } catch (error) {
-    console.error(`Erro ao obter Produto: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
+    return responderErro(error, response);
   }
 }
 
-
-async function buscarPorNomeProduto(request, response) {
+export function obterProduto(request, response) {
   try {
-    const nome = request.query.nome;
-    const produto = await produtosLogic.buscarPorNomeProduto(nome);
-    return response.status(200).json(produto);
+    return response.status(200).json(produtosLogic.buscarPorId(request.params.id));
   } catch (error) {
-    console.error(`Erro ao buscar produto por nome: ${error.message}`);
-    return response.status(error.status || 500).json({  mensagem: error.message || "Erro interno do servidor" });
+    return responderErro(error, response);
   }
 }
 
-async function buscarPorCategoriaProduto(request, response) {
+// ----- Administração (também exigem token) -----
+
+export function criarProduto(request, response) {
   try {
-    const CATEGORIAS = [
-      'eletrônicos', 'Eletrônicos',
-      'roupas', 'Roupas',
-      'casa', 'Casa',
-      'livros', 'Livros',
-      'cervejas', 'Cervejas',
-      'carnes', 'Carnes',
-      'refrigerantes', 'Refrigerantes',
-      'chocolates', 'Chocolates',
-      'cachorro-quente', 'Cachorro-quente'
-    ];
-    const categoria = request.query.categoria;
-    if (!CATEGORIAS.includes(categoria)) {
-      return response.status(400).json({ mensagem: "Categoria inválida" });
-    }
-    const produtos = await produtosLogic.buscarPorCategoriaProduto(categoria);
-    return response.status(200).json(produtos);
+    return response.status(201).json(produtosLogic.criarProduto(request.body ?? {}));
   } catch (error) {
-    console.error(`Erro ao buscar produtos por categoria: ${error.message}`);
-    return response.status(error.status || 500).json({ mensagem: error.message || "Erro interno do servidor" });
+    return responderErro(error, response);
   }
 }
 
-export async function listarProdutos(request, response) {
+export function editarProduto(request, response) {
   try {
-    const produtos = await produtosLogic.listarProdutos();
-    const { nome, categoria } = request.query;
-
-    if (nome) {
-      produtos = await buscarPorNomeProduto(request, response);
-    }
-
-    if (categoria) {
-      produtos = await buscarPorCategoriaProduto(request, response);
-    }
-    ;
-
-    return response.status(200).json(produtos);
+    return response
+      .status(200)
+      .json(produtosLogic.editarProduto(request.params.id, request.body ?? {}));
   } catch (error) {
-    console.error(`Erro ao listar produtos: ${error.message}`);
-
-    return response.status(500).json({
-      mensagem: "Erro interno do servidor",
-    });
+    return responderErro(error, response);
   }
 }
-export async function listarFormasDePagamento(request, response) {
+
+export function removerProduto(request, response) {
   try {
-    console.log("chegou na controler")
-    const formasDePagamento = await produtosLogic.listarFormasDePagamento();
-    return response.status(200).json(formasDePagamento);
+    produtosLogic.removerProduto(request.params.id);
+    return response.status(200).json({ mensagem: "Produto removido." });
   } catch (error) {
-    console.error(`Erro ao listar formas de pagamento: ${error.message}`);
-    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+    return responderErro(error, response);
   }
 }

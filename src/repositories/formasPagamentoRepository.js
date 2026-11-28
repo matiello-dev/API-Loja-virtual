@@ -1,7 +1,5 @@
 import db from "../database/conexao.js";
 
-export function listarFormasDePagamento() {
-    console.log("repository")
-  const formasdepagamento = db.prepare("SELECT * FROM formas_pagamento").all();
-  return formasdepagamento;
+export function listar() {
+  return db.prepare("SELECT id, nome FROM formas_pagamento ORDER BY rowid").all();
 }

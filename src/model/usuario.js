@@ -1,15 +1,17 @@
+import { erroHttp } from "./erro.js";
+
 // Regras para um Usuário existir. A senha chega aqui em texto puro,
 // só para ser validada; quem guarda é o hash (logic + repository).
 export class Usuario {
-  constructor({ nome, email, senha }) {
-    if (typeof nome !== "string" || nome.trim().length < 2) {
-      throw new Error("O nome deve ter pelo menos 2 caracteres");
+  constructor({ nome, email, senha } = {}) {
+    if (typeof nome !== "string" || nome.trim() === "") {
+      throw erroHttp(400, "Informe o nome.");
     }
     if (typeof email !== "string" || !email.includes("@")) {
-      throw new Error("Informe um email válido");
+      throw erroHttp(400, "Informe um e-mail válido.");
     }
-    if (typeof senha !== "string" || senha.length < 8) {
-      throw new Error("A senha deve ter pelo menos 8 caracteres");
+    if (typeof senha !== "string" || senha.length < 6) {
+      throw erroHttp(400, "A senha deve ter pelo menos 6 caracteres.");
     }
 
     this.nome = nome.trim();

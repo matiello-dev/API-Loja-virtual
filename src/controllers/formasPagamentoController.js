@@ -1,12 +1,10 @@
-import * as formasDePagamento from "../logics/formasdepagamentologics.js"
+import * as formasPagamentoLogic from "../logics/formasPagamentoLogic.js";
+import { responderErro } from "./responderErro.js";
 
-export async function listarFormasDePagamento(request, response) {
+export function listarFormasPagamento(request, response) {
   try {
-    console.log("chegou na controler")
-    const formaPagamento = await formasDePagamento.listarFormasDePagamento();
-    return response.status(200).json(formaPagamento);
+    return response.status(200).json(formasPagamentoLogic.listarFormasPagamento());
   } catch (error) {
-    console.error(`Erro ao listar formas de pagamento: ${error.message}`);
-    return response.status(500).json({ mensagem: "Erro interno do servidor" });
+    return responderErro(error, response);
   }
 }

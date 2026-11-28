@@ -1,5 +1,4 @@
-// Abre o banco SQLite e executa o script inicial das tabelas.
-// O arquivo banco.db é criado automaticamente dentro de data/.
+
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
@@ -12,5 +11,18 @@ fs.mkdirSync(pastaDados, { recursive: true });
 
 const db = new DatabaseSync(caminhoBanco);
 db.exec(fs.readFileSync(caminhoScript, "utf-8"));
+
+
+export function emTransacao(operacoes) {
+  db.exec("BEGIN");
+  try {
+    const resultado = operacoes();
+    db.exec("COMMIT");
+    return resultado;
+  } catch (erro) {
+    db.exec("ROLLBACK");
+    throw erro;
+  }
+}
 
 export default db;
