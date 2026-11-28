@@ -1,128 +1,245 @@
-# API da Loja com carrinho
+# API Biblioteca
 
-Trabalho Final de Programação Orientada a Objetos — back end da loja virtual com carrinho de compras (a API que o app da turma de Desenvolvimento de Aplicativos Móveis consome).
+API REST para gerenciamento de uma biblioteca, desenvolvida com **Node.js**, **Express** e **PostgreSQL**. O projeto organiza as operações em camadas de controllers, lógica de negócio, repositórios e modelos.
 
-## Integrantes da dupla
+## Tecnologias utilizadas
 
-- NOME DO INTEGRANTE 1
-- NOME DO INTEGRANTE 2
+- [Node.js](https://nodejs.org/)
+- [Express 5](https://expressjs.com/)
+- [PostgreSQL](https://www.postgresql.org/)
+- [node-postgres (pg)](https://node-postgres.com/)
+- [Nodemon](https://nodemon.io/) para desenvolvimento
+- [Supabase](https://supabase.com/) como serviço de banco de dados PostgreSQL
 
-## API publicada
+## Funcionalidades
 
-**URL:** https://SEU-SERVICO.onrender.com
+Com base nas rotas e módulos presentes no projeto, a API contempla:
 
-Teste rápido: abra `https://SEU-SERVICO.onrender.com/status`.
+- Listagem de livros;
+- Consulta de um livro pelo ID;
+- Cadastro de livros com associação a autores;
+- Atualização de dados de um livro;
+- Exclusão de livros;
+- Listagem de leitores;
+- Consulta dos exemplares associados a um livro;
+- Rota de status para verificar a conexão com o banco de dados;
+- Estrutura inicial para operações de empréstimo.
 
-> No plano grátis do Render o serviço "dorme" e o banco volta ao `data/banco.sql`: os produtos continuam lá, mas as contas cadastradas somem. A primeira requisição depois de um tempo parado pode demorar.
+## Estrutura do projeto
 
-## Tecnologias
+```text
+API-Biblioteca/
+├── src/
+│   ├── bancoExemplo/
+│   │   └── banco-biblioteca.sql
+│   ├── controller/
+│   │   ├── emprestimoController.js
+│   │   ├── leitorController.js
+│   │   └── livroController.js
+│   ├── database/
+│   │   └── conexao.js
+│   ├── logic/
+│   │   ├── emprestimoLogic.js
+│   │   ├── leitorLogic.js
+│   │   └── livroLogic.js
+│   ├── model/
+│   │   ├── emprestimo.js
+│   │   ├── leitores.js
+│   │   └── livro.js
+│   ├── repository/
+│   │   ├── emprestimoRepository.js
+│   │   ├── leitorRepository.js
+│   │   ├── livroRepository.js
+│   │   └── repository.js
+│   └── server.js
+├── .env.EXAMPLE
+├── .gitignore
+└── package.json
+```
 
-Node 22, Express 5, SQLite (`node:sqlite`), `bcryptjs` (hash da senha) e `jsonwebtoken` (token JWT). ES Modules.
+## Banco de dados
 
-## Como rodar o projeto
+O projeto utiliza PostgreSQL. O script de criação e carga inicial está em:
 
-Precisa do **Node 22 ou mais novo**.
+`src/bancoExemplo/banco-biblioteca.sql`
+
+O banco contém as tabelas:
+
+- `editoras`
+- `autores`
+- `livros`
+- `livro_autor` — relacionamento entre livros e autores;
+- `exemplares`
+- `leitores`
+- `emprestimos`
+
+O script SQL recria as tabelas e insere dados de exemplo. **Atenção:** ao executá-lo novamente, as tabelas existentes são apagadas e recriadas, portanto os dados anteriores serão perdidos.
+
+## Como executar o projeto
+
+### 1. Pré-requisitos
+
+Instale:
+
+- Node.js e npm;
+- Um banco PostgreSQL, local ou hospedado no Supabase.
+
+### 2. Clone o repositório
 
 ```bash
-git clone https://github.com/matiello-dev/API-Loja-virtual.git
-cd API-Loja-virtual
+git clone URL_DO_REPOSITORIO
+cd API-Biblioteca
+```
+
+Substitua `URL_DO_REPOSITORIO` pelo endereço do repositório Git.
+
+### 3. Instale as dependências
+
+```bash
 npm install
 ```
 
-Crie o arquivo `.env` na raiz copiando o exemplo e trocando o segredo por uma frase sua:
+### 4. Configure as variáveis de ambiente
 
-```bash
-cp .env.example .env      # no Windows: copy .env.example .env
-```
+Crie um arquivo `.env` na raiz do projeto, usando `.env.EXAMPLE` como referência:
 
 ```env
-JWT_SECRET=uma-frase-longa-e-secreta-so-sua
+DATABASE_URL=postgresql://USUARIO:SENHA@HOST:PORTA/NOME_DO_BANCO
+PORT=3000
 ```
 
-O `.env` fica no `.gitignore` e **nunca** vai para o GitHub.
+Ajuste os dados de conexão conforme as informações fornecidas pelo seu banco. Não compartilhe nem envie o arquivo `.env` ao GitHub. Ele já está listado no `.gitignore`.
+
+### 5. Prepare o banco de dados
+
+No PostgreSQL ou no SQL Editor do Supabase, execute o conteúdo de:
+
+```text
+src/bancoExemplo/banco-biblioteca.sql
+```
+
+Esse script cria as tabelas e popula o banco com registros de exemplo.
+
+### 6. Inicie a API
+
+Modo normal:
 
 ```bash
-npm start      # sobe a API em http://localhost:3000
-npm run dev    # igual, mas reinicia sozinho ao salvar (nodemon)
-npm test       # roda os testes (os 21 obrigatórios do enunciado + extras)
+npm start
 ```
 
-O banco `data/banco.db` é criado sozinho na primeira execução a partir de `data/banco.sql` (tabelas + 24 produtos em 9 categorias). Para voltar ao banco do zero, apague `data/banco.db` e suba a API de novo.
+Modo de desenvolvimento, com reinicialização automática:
 
-## Publicar no Render
-
-1. Suba o código no GitHub (sem o `.env`).
-2. No Render: **New → Web Service**, escolha o repositório.
-3. Runtime **Node**, *Build Command* `npm install`, *Start Command* `npm start`.
-4. Em **Environment**, cadastre `JWT_SECRET` com um segredo de verdade (diferente do `.env.example`).
-5. Depois do deploy, confira `/status` e rode os testes obrigatórios na URL `.onrender.com`.
-
-## Como funciona
-
-Cada usuário tem o próprio carrinho e o próprio histórico: a API descobre quem é pelo token (`request.usuario.id`), nunca pela URL nem pelo corpo.
-
-Preços sempre em **centavos** (inteiros): `4990` = R$ 49,90.
-
-### Camadas
-
-```
-controller  →  logic  →  model  →  repository  →  SQLite
+```bash
+npm run dev
 ```
 
-| Pasta | Responsabilidade |
-| --- | --- |
-| `src/controllers` | Só recebe a requisição e devolve a resposta (status + JSON). |
-| `src/logics` | Regras de negócio: estoque, totais, finalizar compra, permissões. |
-| `src/model` | Classes `Usuario`, `Produto`, `ItemCarrinho` e `Compra`, com as validações. |
-| `src/repositories` | **Único** lugar com SQL. |
-| `src/middlewares` | `autenticar`: confere o token JWT. |
-| `src/database` | Conexão com o SQLite e execução do `banco.sql`. |
+Por padrão, a API utiliza a porta `3000`. Se a variável `PORT` estiver configurada, ela será utilizada.
 
-Erros usam `throw new Error` com `erro.status` (ver `src/model/erro.js`) e são tratados no controller (`src/controllers/responderErro.js`), sempre no formato `{ "erro": "mensagem em português" }`.
+Quando o servidor iniciar, acesse:
 
-## Rotas
+`http://localhost:3000`
 
-Só as quatro primeiras são abertas. Todas as outras exigem o cabeçalho `Authorization: Bearer <token>`.
+## Endpoints disponíveis
 
-| Método | Rota | Corpo (JSON) | O que faz | Sucesso |
-| --- | --- | --- | --- | --- |
-| GET | `/` e `/status` | — | Confere se a API está no ar | 200 |
-| POST | `/usuarios` | `{ "nome", "email", "senha" }` | Cria a conta (senha com hash) | 201 |
-| POST | `/login` | `{ "email", "senha" }` | Faz login e devolve `{ token, usuario }` | 200 |
-| GET | `/produtos` | — | Lista produtos (`?categoria=` e `?busca=`, combináveis) | 200 |
-| GET | `/produtos/:id` | — | Detalhes de um produto | 200 |
-| GET | `/categorias` | — | Lista as categorias | 200 |
-| GET | `/formas-pagamento` | — | Lista as formas de pagamento | 200 |
-| GET | `/carrinho` | — | Carrinho do usuário logado (subtotais, quantidade total e total) | 200 |
-| POST | `/carrinho/itens` | `{ "produtoId", "quantidade"? }` | Adiciona produto (se já existe, soma a quantidade) | 201 |
-| PUT | `/carrinho/itens/:produtoId` | `{ "quantidade" }` | Altera a quantidade | 200 |
-| DELETE | `/carrinho/itens/:produtoId` | — | Remove um item | 200 |
-| DELETE | `/carrinho` | — | Esvazia o carrinho | 200 |
-| POST | `/compras` | `{ "formaPagamento": "pix" }` | Finaliza a compra (`pix`, `cartao` ou `boleto`) | 201 |
-| GET | `/compras` | — | Histórico do usuário (mais recente primeiro) | 200 |
-| GET | `/compras/:id` | — | Detalhes de uma compra do usuário | 200 |
-| POST | `/produtos` | `{ nome, descricao, preco, categoria, estoque, imagem }` | Administração: cadastra produto | 201 |
-| PUT | `/produtos/:id` | campos a alterar | Administração: edita produto | 200 |
-| DELETE | `/produtos/:id` | — | Administração: remove produto | 200 |
+A URL base local é `http://localhost:3000`.
 
-As rotas que mudam o carrinho (POST, PUT e os dois DELETE) devolvem o carrinho atualizado.
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/status` | Verifica a API e a conexão com o banco |
+| GET | `/livros` | Lista os livros |
+| GET | `/livros/:id` | Busca um livro pelo ID |
+| POST | `/livros` | Cadastra um livro e associa autores |
+| PATCH | `/livros/:id` | Atualiza os dados de um livro |
+| DELETE | `/livros/:id` | Exclui um livro |
+| GET | `/leitores` | Lista os leitores |
+| GET | `/livros/:id/exemplares` | Lista os exemplares de um livro |
+| POST | `/emprestimos` | Rota prevista para realizar empréstimo |
 
-### Erros
+### Exemplos de requisição
 
-| Status | Quando |
-| --- | --- |
-| 400 | Dados inválidos, estoque insuficiente, carrinho vazio, forma de pagamento inválida, categoria inexistente, JSON malformado |
-| 401 | Login errado; token ausente, inválido ou expirado |
-| 404 | Produto, item do carrinho, compra ou rota não encontrados |
-| 409 | E-mail já cadastrado |
-| 500 | Erro inesperado na API |
+**Verificar o status da API**
 
-Exemplo: `{ "erro": "Estoque insuficiente: há 5 unidade(s) de \"Livro de React Native\"." }`
+```http
+GET http://localhost:3000/status
+```
 
-## Regras de negócio
+**Listar livros**
 
-- A quantidade de um item no carrinho nunca passa do estoque do produto.
-- Ao finalizar a compra: o estoque é conferido de novo, baixado de cada produto, a compra é registrada (com o nome e o preço de cada item **naquele momento**) e o carrinho é esvaziado — tudo numa transação só.
-- Se o preço do produto mudar depois, as compras antigas não mudam.
-- Compra de outro usuário responde `404`, como se não existisse.
-- Não há pagamento real: a compra já nasce `confirmada`.
+```http
+GET http://localhost:3000/livros
+```
+
+**Consultar um livro**
+
+```http
+GET http://localhost:3000/livros/1
+```
+
+**Cadastrar um livro**
+
+```http
+POST http://localhost:3000/livros
+Content-Type: application/json
+```
+
+```json
+{
+  "titulo": "Exemplo de título de livro",
+  "isbn": "1234567890123",
+  "ano": 2024,
+  "editoraId": 1,
+  "autorIds": [1]
+}
+```
+
+**Atualizar um livro**
+
+```http
+PATCH http://localhost:3000/livros/1
+Content-Type: application/json
+```
+
+```json
+{
+  "titulo": "Novo título do livro",
+  "isbn": "1234567890123",
+  "ano": 2025,
+  "editoraId": 1
+}
+```
+
+**Listar leitores**
+
+```http
+GET http://localhost:3000/leitores
+```
+
+**Consultar exemplares de um livro**
+
+```http
+GET http://localhost:3000/livros/1/exemplares
+```
+
+## Organização da arquitetura
+
+O código está dividido em camadas para separar as responsabilidades:
+
+- **Controller:** recebe as requisições HTTP, chama a lógica e devolve as respostas.
+- **Logic:** concentra as regras e validações de negócio.
+- **Repository:** executa as consultas SQL e acessa os dados no PostgreSQL.
+- **Model:** representa as entidades e realiza validações dos dados.
+- **Database:** configura o pool de conexão com o PostgreSQL.
+
+## Observações de desenvolvimento
+
+O projeto contém módulos de empréstimo, mas essa funcionalidade ainda precisa de revisão e integração completa antes de ser considerada operacional. A rota `POST /emprestimos` está registrada no servidor, porém a referência ao controller deve ser corrigida para utilizar `emprestimoController`. Também é necessário revisar a implementação da lógica e do repositório de empréstimos.
+
+O arquivo `SimuladorRequest.html`, caso seja utilizado localmente para testar requisições, está ignorado pelo Git conforme o `.gitignore`.
+
+## Autor
+
+Projeto acadêmico desenvolvido como trabalho de programação e banco de dados por:
+jpdasilva-collab -  João Paulo
+matiello-dev - Gabriel Mederico
+
