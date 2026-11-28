@@ -1,126 +1,117 @@
-# API Biblioteca
+# API Loja Virtual
 
-API REST para gerenciamento de uma biblioteca, desenvolvida com **Node.js**, **Express** e **PostgreSQL**. O projeto organiza as operações em camadas de controllers, lógica de negócio, repositórios e modelos.
+API REST de uma loja virtual com gerenciamento de usuários, autenticação, catálogo de produtos, categorias, carrinho de compras e finalização de compras. Projeto desenvolvido como trabalho final de Programação Orientada a Objetos (POO).
+
+## Integrantes
+
+- João Paulo
+- Gabriel Mederico
 
 ## Tecnologias utilizadas
 
-- [Node.js](https://nodejs.org/)
-- [Express 5](https://expressjs.com/)
-- [PostgreSQL](https://www.postgresql.org/)
-- [node-postgres (pg)](https://node-postgres.com/)
-- [Nodemon](https://nodemon.io/) para desenvolvimento
-- [Supabase](https://supabase.com/) como serviço de banco de dados PostgreSQL
+- **Node.js** — ambiente de execução JavaScript (versão 22 ou superior).
+- **Express 5** — criação das rotas e gerenciamento das requisições HTTP.
+- **SQLite** — banco de dados local, utilizando o módulo `node:sqlite` do Node.js.
+- **JWT (jsonwebtoken)** — autenticação por token.
+- **bcryptjs** — geração e verificação de hashes de senhas.
+- **Nodemon** — reinicialização automática durante o desenvolvimento.
 
 ## Funcionalidades
 
-Com base nas rotas e módulos presentes no projeto, a API contempla:
-
-- Listagem de livros;
-- Consulta de um livro pelo ID;
-- Cadastro de livros com associação a autores;
-- Atualização de dados de um livro;
-- Exclusão de livros;
-- Listagem de leitores;
-- Consulta dos exemplares associados a um livro;
-- Rota de status para verificar a conexão com o banco de dados;
-- Estrutura inicial para operações de empréstimo.
+- Cadastro de usuários e autenticação por e-mail e senha.
+- Armazenamento de senhas com hash.
+- Autenticação das rotas protegidas por JWT.
+- Listagem, consulta, cadastro, edição e remoção de produtos.
+- Listagem de categorias e formas de pagamento.
+- Consulta e gerenciamento do carrinho de cada usuário.
+- Controle de quantidade e conferência de estoque.
+- Finalização de compras a partir dos itens do carrinho.
+- Consulta do histórico de compras e dos detalhes de uma compra.
+- Rota para verificar se a API está ativa.
 
 ## Estrutura do projeto
 
 ```text
-API-Biblioteca/
+API-Loja-virtual/
+├── data/
+│   └── banco.sql
 ├── src/
-│   ├── bancoExemplo/
-│   │   └── banco-biblioteca.sql
-│   ├── controller/
-│   │   ├── emprestimoController.js
-│   │   ├── leitorController.js
-│   │   └── livroController.js
+│   ├── controllers/
+│   │   ├── carrinhoController.js
+│   │   ├── categoriaController.js
+│   │   ├── compraController.js
+│   │   ├── formasPagamentoController.js
+│   │   ├── produtoController.js
+│   │   ├── responderErro.js
+│   │   ├── statusController.js
+│   │   └── usuarioController.js
 │   ├── database/
 │   │   └── conexao.js
-│   ├── logic/
-│   │   ├── emprestimoLogic.js
-│   │   ├── leitorLogic.js
-│   │   └── livroLogic.js
+│   ├── logics/
+│   │   ├── carrinhoLogic.js
+│   │   ├── categoriasLogic.js
+│   │   ├── comprasLogic.js
+│   │   ├── formasPagamentoLogic.js
+│   │   ├── produtosLogic.js
+│   │   └── usuarioLogic.js
+│   ├── middlewares/
+│   │   └── autenticar.js
 │   ├── model/
-│   │   ├── emprestimo.js
-│   │   ├── leitores.js
-│   │   └── livro.js
-│   ├── repository/
-│   │   ├── emprestimoRepository.js
-│   │   ├── leitorRepository.js
-│   │   ├── livroRepository.js
-│   │   └── repository.js
+│   │   ├── compra.js
+│   │   ├── erro.js
+│   │   ├── itemCarrinho.js
+│   │   ├── produto.js
+│   │   ├── usuario.js
+│   │   └── validacao.js
+│   ├── repositories/
+│   │   ├── carrinhoRepository.js
+│   │   ├── categoriasRepository.js
+│   │   ├── comprasRepository.js
+│   │   ├── formasPagamentoRepository.js
+│   │   ├── produtosRepository.js
+│   │   └── usuarioRepository.js
 │   └── server.js
-├── .env.EXAMPLE
+├── .env
 ├── .gitignore
 └── package.json
 ```
 
-## Banco de dados
+O banco de dados é criado no diretório `data/` pelo módulo `src/database/conexao.js`. O script `data/banco.sql` cria as tabelas e insere os dados iniciais quando a API é iniciada.
 
-O projeto utiliza PostgreSQL. O script de criação e carga inicial está em:
+## Como executar
 
-`src/bancoExemplo/banco-biblioteca.sql`
+### Pré-requisitos
 
-O banco contém as tabelas:
+- Node.js 22 ou superior.
+- npm.
 
-- `editoras`
-- `autores`
-- `livros`
-- `livro_autor` — relacionamento entre livros e autores;
-- `exemplares`
-- `leitores`
-- `emprestimos`
-
-O script SQL recria as tabelas e insere dados de exemplo. **Atenção:** ao executá-lo novamente, as tabelas existentes são apagadas e recriadas, portanto os dados anteriores serão perdidos.
-
-## Como executar o projeto
-
-### 1. Pré-requisitos
-
-Instale:
-
-- Node.js e npm;
-- Um banco PostgreSQL, local ou hospedado no Supabase.
-
-### 2. Clone o repositório
+### 1. Clonar o repositório
 
 ```bash
 git clone URL_DO_REPOSITORIO
-cd API-Biblioteca
+cd API-Loja-virtual
 ```
 
 Substitua `URL_DO_REPOSITORIO` pelo endereço do repositório Git.
 
-### 3. Instale as dependências
+### 2. Instalar as dependências
 
 ```bash
 npm install
 ```
 
-### 4. Configure as variáveis de ambiente
+### 3. Configurar as variáveis de ambiente
 
-Crie um arquivo `.env` na raiz do projeto, usando `.env.EXAMPLE` como referência:
+Crie um arquivo `.env` na raiz do projeto e configure:
 
 ```env
-DATABASE_URL=postgresql://USUARIO:SENHA@HOST:PORTA/NOME_DO_BANCO
+JWT_SECRET=coloque_uma_chave_secreta_forte_aqui
 PORT=3000
 ```
 
-Ajuste os dados de conexão conforme as informações fornecidas pelo seu banco. Não compartilhe nem envie o arquivo `.env` ao GitHub. Ele já está listado no `.gitignore`.
+`JWT_SECRET` é obrigatório para iniciar a API. Utilize uma chave longa e aleatória. Não publique o arquivo `.env` no GitHub.
 
-### 5. Prepare o banco de dados
-
-No PostgreSQL ou no SQL Editor do Supabase, execute o conteúdo de:
-
-```text
-src/bancoExemplo/banco-biblioteca.sql
-```
-
-Esse script cria as tabelas e popula o banco com registros de exemplo.
-
-### 6. Inicie a API
+### 4. Iniciar o servidor
 
 Modo normal:
 
@@ -128,118 +119,187 @@ Modo normal:
 npm start
 ```
 
-Modo de desenvolvimento, com reinicialização automática:
+Modo de desenvolvimento:
 
 ```bash
 npm run dev
 ```
 
-Por padrão, a API utiliza a porta `3000`. Se a variável `PORT` estiver configurada, ela será utilizada.
+A API ficará disponível, por padrão, em:
 
-Quando o servidor iniciar, acesse:
-
-`http://localhost:3000`
-
-## Endpoints disponíveis
-
-A URL base local é `http://localhost:3000`.
-
-| Método | Rota | Descrição |
-|---|---|---|
-| GET | `/status` | Verifica a API e a conexão com o banco |
-| GET | `/livros` | Lista os livros |
-| GET | `/livros/:id` | Busca um livro pelo ID |
-| POST | `/livros` | Cadastra um livro e associa autores |
-| PATCH | `/livros/:id` | Atualiza os dados de um livro |
-| DELETE | `/livros/:id` | Exclui um livro |
-| GET | `/leitores` | Lista os leitores |
-| GET | `/livros/:id/exemplares` | Lista os exemplares de um livro |
-| POST | `/emprestimos` | Rota prevista para realizar empréstimo |
-
-### Exemplos de requisição
-
-**Verificar o status da API**
-
-```http
-GET http://localhost:3000/status
+```text
+http://localhost:3000
 ```
 
-**Listar livros**
+O banco SQLite é armazenado em `data/banco.db`. O script `data/banco.sql` é executado na inicialização para garantir a criação das tabelas e dos dados iniciais.
+
+## Autenticação
+
+As rotas de cadastro e login são públicas. Após realizar o login, a API retorna um token JWT válido por **1 hora**.
+
+Nas demais rotas protegidas, envie o token no cabeçalho:
 
 ```http
-GET http://localhost:3000/livros
+Authorization: Bearer SEU_TOKEN
 ```
 
-**Consultar um livro**
+O identificador do usuário é obtido a partir do token. Assim, as operações de carrinho e compras são associadas ao usuário autenticado.
 
-```http
-GET http://localhost:3000/livros/1
-```
+## Endpoints
 
-**Cadastrar um livro**
+Base URL local: `http://localhost:3000`
 
-```http
-POST http://localhost:3000/livros
-Content-Type: application/json
-```
+| Método | Rota | Autenticação | Descrição |
+|---|---|---:|---|
+| GET | `/status` | Não | Verifica se a API está ativa |
+| POST | `/usuarios` | Não | Cadastra um usuário |
+| POST | `/login` | Não | Realiza login e retorna JWT |
+| GET | `/produtos` | Sim | Lista produtos |
+| GET | `/produtos/:id` | Sim | Consulta um produto |
+| POST | `/produtos` | Sim | Cadastra um produto |
+| PUT | `/produtos/:id` | Sim | Atualiza um produto |
+| DELETE | `/produtos/:id` | Sim | Remove um produto |
+| GET | `/categorias` | Sim | Lista categorias |
+| GET | `/formas-pagamento` | Sim | Lista formas de pagamento |
+| GET | `/carrinho` | Sim | Consulta o carrinho do usuário |
+| POST | `/carrinho/itens` | Sim | Adiciona produto ao carrinho |
+| PUT | `/carrinho/itens/:produtoId` | Sim | Altera a quantidade de um item |
+| DELETE | `/carrinho/itens/:produtoId` | Sim | Remove um item do carrinho |
+| DELETE | `/carrinho` | Sim | Esvazia o carrinho |
+| POST | `/compras` | Sim | Finaliza uma compra |
+| GET | `/compras` | Sim | Lista as compras do usuário |
+| GET | `/compras/:id` | Sim | Consulta uma compra do usuário |
+
+### Exemplos de requisições
+
+#### Cadastrar usuário
+
+`POST /usuarios`
 
 ```json
 {
-  "titulo": "Exemplo de título de livro",
-  "isbn": "1234567890123",
-  "ano": 2024,
-  "editoraId": 1,
-  "autorIds": [1]
+  "nome": "João",
+  "email": "joao@email.com",
+  "senha": "senha123"
 }
 ```
 
-**Atualizar um livro**
+#### Fazer login
 
-```http
-PATCH http://localhost:3000/livros/1
-Content-Type: application/json
-```
+`POST /login`
 
 ```json
 {
-  "titulo": "Novo título do livro",
-  "isbn": "1234567890123",
-  "ano": 2025,
-  "editoraId": 1
+  "email": "joao@email.com",
+  "senha": "senha123"
 }
 ```
 
-**Listar leitores**
+A resposta contém o token e os dados públicos do usuário. Utilize o token nas próximas requisições protegidas.
 
-```http
-GET http://localhost:3000/leitores
+#### Listar produtos
+
+`GET /produtos`
+
+Também é possível filtrar por categoria e pesquisar pelo nome:
+
+```text
+GET /produtos?categoria=eletronicos
+GET /produtos?busca=mouse
+GET /produtos?categoria=eletronicos&busca=mouse
 ```
 
-**Consultar exemplares de um livro**
+#### Cadastrar produto
 
-```http
-GET http://localhost:3000/livros/1/exemplares
+`POST /produtos`
+
+```json
+{
+  "nome": "Monitor",
+  "descricao": "Monitor LED",
+  "preco": 79990,
+  "categoria": "eletronicos",
+  "estoque": 10,
+  "imagem": "https://exemplo.com/monitor.jpg"
+}
 ```
+
+**Importante:** os preços são informados em centavos. Por exemplo, `79990` representa R$ 799,90.
+
+#### Adicionar item ao carrinho
+
+`POST /carrinho/itens`
+
+```json
+{
+  "produtoId": 1,
+  "quantidade": 2
+}
+```
+
+Se a quantidade for omitida, o valor padrão será `1`. Se o produto já estiver no carrinho, a quantidade será somada à existente.
+
+#### Alterar quantidade de um item
+
+`PUT /carrinho/itens/1`
+
+```json
+{
+  "quantidade": 3
+}
+```
+
+#### Finalizar compra
+
+`POST /compras`
+
+```json
+{
+  "formaPagamento": "pix"
+}
+```
+
+As formas de pagamento cadastradas inicialmente são `pix`, `cartao` e `boleto`. A compra exige que o carrinho tenha itens e que exista estoque suficiente.
+
+## Banco de dados
+
+O projeto utiliza SQLite por meio do módulo nativo `node:sqlite`, disponível na versão de Node.js exigida pelo projeto.
+
+O script `data/banco.sql` define as tabelas:
+
+- `usuarios`
+- `categorias`
+- `formas_pagamento`
+- `produtos`
+- `itens_carrinho`
+- `compras`
+- `itens_compra`
+
+O script também insere categorias, formas de pagamento e produtos de exemplo. Os preços são armazenados em centavos. As tabelas são criadas com `CREATE TABLE IF NOT EXISTS` e os registros iniciais usam `INSERT OR IGNORE`, evitando recriar tabelas existentes ou duplicar os registros iniciais.
 
 ## Organização da arquitetura
 
-O código está dividido em camadas para separar as responsabilidades:
+O projeto separa as responsabilidades em camadas:
 
-- **Controller:** recebe as requisições HTTP, chama a lógica e devolve as respostas.
-- **Logic:** concentra as regras e validações de negócio.
-- **Repository:** executa as consultas SQL e acessa os dados no PostgreSQL.
-- **Model:** representa as entidades e realiza validações dos dados.
-- **Database:** configura o pool de conexão com o PostgreSQL.
+- **Controllers:** recebem as requisições HTTP e enviam as respostas.
+- **Logics:** implementam as regras de negócio e validações.
+- **Repositories:** realizam as operações de leitura e escrita no banco de dados.
+- **Models:** representam entidades e concentram validações relacionadas aos dados.
+- **Middlewares:** executam verificações antes de determinadas rotas, como a autenticação JWT.
+- **Database:** configura e disponibiliza a conexão com o SQLite.
 
-## Observações de desenvolvimento
+## Testes
 
-O projeto contém módulos de empréstimo, mas essa funcionalidade ainda precisa de revisão e integração completa antes de ser considerada operacional. A rota `POST /emprestimos` está registrada no servidor, porém a referência ao controller deve ser corrigida para utilizar `emprestimoController`. Também é necessário revisar a implementação da lógica e do repositório de empréstimos.
+O `package.json` declara o comando:
 
-O arquivo `SimuladorRequest.html`, caso seja utilizado localmente para testar requisições, está ignorado pelo Git conforme o `.gitignore`.
+```bash
+npm test
+```
 
-## Autor
+Esse comando executa os testes Node.js encontrados no padrão `tests/**/*.test.js`. Verifique se a pasta de testes está presente no projeto antes de executar.
 
-Projeto acadêmico desenvolvido como trabalho de programação e banco de dados por:
-jpdasilva-collab -  João Paulo
-matiello-dev - Gabriel Mederico
+---
 
+**Projeto acadêmico — Trabalho Final de Programação Orientada a Objetos (POO).**
+
+Desenvolvido por **João Paulo** e **Gabriel Matiello**.
